@@ -3,7 +3,7 @@
 ## 项目基线
 
 - 2026-12-16，母模板 1.4.2，来源提交 `7a6242c7ca81987a880168a760a0e7bc2bc0249b`。以本地模板文件建立独立 main 工作区，首次运行时无提交。子仓基线可用 `git rev-list --max-parents=0 HEAD` 查询。
-- 目标远端 loda0130/merchant-benefits-demo。用户确认 Public 及 Pages，使用 main 的 /docs。仅保留抽象产品规则和虚构数据。禁用真实接口和真实后台截图。
+- 远端 [loda0130/merchant-benefits-demo](https://github.com/loda0130/merchant-benefits-demo)。用户确认 Public 及 Pages，使用 main 的 /docs。仅保留抽象产品规则和虚构数据。禁用真实接口和真实后台截图。
 - 工作台 `node serve.mjs 4196`。浏览器使用同源存储，重置不会清除 PRD 或纪要。新设备从 Git 获得代码和文档，浏览器演示进度不跨设备。
 
 ## 已完成
@@ -28,4 +28,10 @@ Windows，Node 22.14，Chrome 159，100% 缩放，DPR 1。自动化使用隔离�
 
 - 待业务确认 PRD 所列券冲突、零元购、退款、过期锁定、授权上限和真实审批对接方式。
 - 未验证 macOS、移动真机及真实资金、短信和审批系统。真实后台只读比对，演示验收与生产联调分开记录。
-- 首次公开部署结果与基线提交在部署后核对。
+
+## 发布与线上验收
+
+- 子仓首个提交 [bc60f02e3caa91e9684c5746f0e0b4315c9d36ff](https://github.com/loda0130/merchant-benefits-demo/commit/bc60f02e3caa91e9684c5746f0e0b4315c9d36ff)。[首次 Pages 工作流](https://github.com/loda0130/merchant-benefits-demo/actions/runs/49709780822) 的构建、状态报告和部署均成功。
+- 从 [公开入口](https://loda0130.github.io/merchant-benefits-demo/) 打开权益优惠发放。CP1019 模拟回调通过后，云杉生活馆（100101）购买 PKG101，从 ¥20,000.00 减 ¥2,000.00 至 ¥18,000.00。模拟余额支付成功，购买记录与已使用券均关联 EQ1021。验收后重置本次浏览器中的演示数据。
+- 公开页说明PRD显示子仓正文，会议纪要显示 Codex 修改事项及业务备忘。两个弹窗均无可编辑表单。最终本地回归证据在 .tmp/check-Ynj0KV 和 .tmp/view-vuMvel。
+- 后续按 AGENTS.md 更新需求、任务及变更记录。变更提交、推送、发布需重新获得对应授权。
