@@ -18,7 +18,7 @@ function mall() {
       return `<article class="panel product">
  <div class="product-title"><span class="icon">${icon}</span><div><h2>${esc(p.name)}</h2><p class="muted">${esc(p.desc)}</p></div></div>
  <div class="price">${money(q.due)} <small>/ ${p.days}天</small> ${p.ref ? `<del>${money(p.ref)}</del>` : ""}</div>
- ${q.coupon ? `<div class="ticket">定向券减 ${money(q.discount)} · 原价 ${money(p.price)}${note("有效至 " + time(lookup(db.coupons, q.coupon).end))}</div>` : q.activity ? '<div class="ticket">已享续购活动价</div>' : ""}
+ ${q.coupon ? `<div class="ticket">定向券减 ${money(q.discount)} · ${q.activity ? "续订活动价" : "原价"} ${money(q.due + q.discount)}${note("有效至 " + time(lookup(db.coupons, q.coupon).end))}</div>` : q.activity ? '<div class="ticket">已享续购活动价</div>' : ""}
  <ul class="benefits">${rightList(q.benefits, false, p.variant)}</ul>
  ${campaign(p, t)}
  <div class="buy-actions">${link("立即购买", "buy/" + p.id, "primary")}${link("赠送其它店铺", "gift/" + p.id, "secondary")}</div></article>`;
@@ -35,7 +35,7 @@ function mall() {
     block(
       "购买说明",
       pair("续购优惠", "活动期间，同一店铺在该包有效期内或到期后 24 小时内续购可享。") +
-        pair("定向优惠", "自用时自动选用一张可用券，与续购优惠择优使用。") +
+        pair("定向优惠", "手动自购时按券的适用价格自动择优，符合条件的续订活动价可再减一张券。") +
         pair("支付方式", "支持店铺余额、微信、支付宝、对公汇款，也可用余额加微信或支付宝组合支付。") +
         pair("连续订阅", "后续自动续费仅从付款店铺余额扣款，与本次支付方式无关。"),
     )
@@ -108,7 +108,7 @@ function buy() {
       tick("auto", gift ? "开通连续赠送" : "开通连续订阅") +
         `<p class="muted">${gift ? "后续仅从赠送方店铺余额自动扣款，权益发放给接收店铺。" : "到期后仅从本店余额自动续费。"}定向券仅用于本次自购。</p><div id="future"></div>`,
     ) +
-    `</div><div> <div class="sticky">${block("订单明细", pair("付款店铺", label(shopId)) + (gift ? pair("接收店铺", '<span id="recipient"></span>') : "") + pair("权益包", esc(p.name)) + pair("基础价格", money(q.base)) + pair("续购优惠", "− " + money(q.base - q.due - q.discount)) + pair("定向优惠券", "− " + money(q.discount) + (q.coupon ? note(q.coupon) : "")) + (q.other ? note("续购活动更优惠或同价，保留定向券。") : "") + `<div class="total">${pair("应付金额", cash(q.due))}</div><div id="breakdown"></div>${errorBox}<button id="pay" class="button button-primary"></button>`)}</div></div></form>`
+    `</div><div> <div class="sticky">${block("订单明细", pair("付款店铺", label(shopId)) + (gift ? pair("接收店铺", '<span id="recipient"></span>') : "") + pair("权益包", esc(p.name)) + pair("基础价格", money(q.base)) + pair("续购优惠", "− " + money(q.base - q.due - q.discount)) + pair(q.coupon ? (q.activity ? "续订活动价抵扣" : "原价抵扣") : "定向优惠券", "− " + money(q.discount) + (q.coupon ? note(q.coupon) : "")) + (q.other ? note("续购活动更优惠或同价，保留定向券。") : "") + `<div class="total">${pair("应付金额", cash(q.due))}</div><div id="breakdown"></div>${errorBox}<button id="pay" class="button button-primary"></button>`)}</div></div></form>`
   );
 }
 function updateBuy(e) {

@@ -95,8 +95,10 @@ const Benefits = (() => {
     return p;
   }
   const isId = (v) => /^[1-9]\d{0,19}$/.test(v);
-  function apply(db, { shop, pack, amount, start, end }, t) {
+  const priceScopes = { base: "仅原价", renewal: "仅续订活动价", both: "原价和续订活动价都生效" };
+  function apply(db, { shop, pack, amount, start, end, priceScope = "base" }, t) {
     const p = lookup(db.packs, pack);
+    check(Object.hasOwn(priceScopes, priceScope), "请选择适用价格");
     check(isId(shop) && db.shops.some((s) => s.id === shop), "店铺 ID 不存在，请选择演示店铺");
     check(Number.isInteger(amount) && amount > 0 && amount < p.price, "券金额须大于零且低于基础价格");
     check(start && end > start && end > t, "结束时间须晚于开始时间和当前时间");
@@ -106,6 +108,7 @@ const Benefits = (() => {
       shop,
       pack,
       name: p.name,
+      priceScope,
       amount,
       start,
       end,
@@ -139,26 +142,31 @@ const Benefits = (() => {
         .map((o) => o.until),
     );
   }
-  // 首次和手动自购可享定向券。续购活动与券暂择低，平价优先活动，保留券。
+  // 分别计算两种价格下的合法报价。平价保留券，再优先活动和临期券。
   function quote(db, shop, pack, t, mode = "self") {
     const p = lookup(db.packs, pack),
       s = lookup(db.shops, shop);
     const until = period(db, shop, pack);
     const event = mode !== "gift" && until && t <= until + DAY ? active(p, t) : null;
-    const coupon =
-      mode === "self"
-        ? db.coupons
-            .filter(
-              (c) =>
-                c.shop === shop &&
-                c.pack === pack &&
-                couponState(c, t) === "可使用" &&
-                c.amount < p.price,
-            )
-            .sort((a, b) => b.amount - a.amount || a.end - b.end)[0]
-        : null;
-    const use = coupon && p.price - coupon.amount < (event?.price ?? p.price);
-    const campaign = use ? null : event;
+    const offers = [{ due: event?.price ?? p.price, campaign: event, coupon: null }];
+    if (mode === "self") {
+      for (const c of db.coupons) {
+        if (c.shop !== shop || c.pack !== pack || couponState(c, t) !== "可使用") continue;
+        const scope = c.priceScope ?? "base";
+        if ((scope === "base" || scope === "both") && c.amount < p.price)
+          offers.push({ due: p.price - c.amount, campaign: null, coupon: c });
+        if (event && (scope === "renewal" || scope === "both") && c.amount < event.price)
+          offers.push({ due: event.price - c.amount, campaign: event, coupon: c });
+      }
+    }
+    offers.sort(
+      (a, b) =>
+        a.due - b.due ||
+        Number(!!a.coupon) - Number(!!b.coupon) ||
+        Number(!!b.campaign) - Number(!!a.campaign) ||
+        (a.coupon?.end ?? 0) - (b.coupon?.end ?? 0),
+    );
+    const { due, campaign, coupon } = offers[0];
     const benefits = { ...p.rights };
     if (campaign && benefits.ad) {
       if (campaign.ad) benefits.ad = campaign.ad;
@@ -167,13 +175,13 @@ const Benefits = (() => {
     return {
       available: visible(p, s, t),
       base: p.price,
-      due: use ? p.price - coupon.amount : (campaign?.price ?? p.price),
-      discount: use ? coupon.amount : 0,
-      coupon: use ? coupon.id : null,
+      due,
+      discount: coupon?.amount ?? 0,
+      coupon: coupon?.id ?? null,
       activity: campaign?.start ?? null,
       benefits,
       until,
-      other: !use && coupon ? coupon.id : null,
+      other: !coupon && offers.length > 1 ? offers[1].coupon.id : null,
     };
   }
   function order(db, input, t) {
@@ -365,6 +373,7 @@ const Benefits = (() => {
     upcoming,
     validate,
     apply,
+    priceScopes,
     callback,
     couponState,
     period,

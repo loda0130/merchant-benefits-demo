@@ -15,6 +15,42 @@ function setup() {
   const pay = (options = {}) => B.order(d, { shop, pack, method: "店铺余额", ...options }, t);
   return { d, c, q, approve, pay };
 }
+for (const priceScope of ["base", "renewal", "both"]) {
+  test("适用价格与权益快照 " + priceScope, () => {
+    const { d, q, pay } = setup();
+    pay();
+    const c = B.apply(d, { ...ticket, priceScope }, t);
+    B.callback(d, c.flow, true, t);
+    assert.equal(q().due, priceScope === "base" ? 1000000 : 674950);
+    const o = pay();
+    assert.equal(o.benefits.ad, 1000000);
+    assert.equal(c.used, priceScope === "base" ? undefined : o.id);
+    assert.equal(q().due, 1000000);
+  });
+}
+test("仅活动价不适用于首购，旧券仅原价，多券以最终应付择优", () => {
+  const { d, q, c, approve, pay } = setup();
+  const a = B.apply(d, { ...ticket, priceScope: "renewal", amount: 10000 }, t);
+  B.callback(d, a.flow, true, t);
+  assert.equal(q().coupon, null);
+  pay();
+  delete c.priceScope;
+  approve();
+  assert.equal(q().coupon, a.id);
+  assert.equal(q().due, 990000);
+  assert.equal(B.quote(d, shop, pack, t, "auto").discount, 0);
+});
+test("双价券可用于首购，活动价不足抵扣时不产生负价", () => {
+  const { d, q, pay } = setup();
+  const c = B.apply(d, { ...ticket, priceScope: "both" }, t);
+  B.callback(d, c.flow, true, t);
+  assert.equal(q().due, 1674950);
+  pay();
+  const a = B.apply(d, { ...ticket, priceScope: "renewal", amount: 1000000 }, t);
+  B.callback(d, a.flow, true, t);
+  assert.equal(q().coupon, null);
+  assert.throws(() => B.apply(d, { ...ticket, priceScope: "unknown" }, t));
+});
 test("北京时间、分币精度", () => {
   assert.equal(B.time(t), "2026-12-16 10:00:00");
   assert.equal(B.fen("0.29"), 29);

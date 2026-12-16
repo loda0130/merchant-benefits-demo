@@ -89,7 +89,7 @@ function coupons() {
       `<b>${c.id}</b>` + note(time(c.created)),
       shop(c.shop).name + note(c.shop),
       esc(pack(c.pack).name) + note(c.pack),
-      cash(c.amount),
+      cash(c.amount) + note(B.priceScopes[c.priceScope ?? "base"]),
       time(c.start) + note("至 " + time(c.end)),
       c.applicant + note(c.flow),
       tag(c.approval) + note(time(c.reviewed)),
@@ -113,7 +113,7 @@ function coupons() {
         "申请单号 / 时间",
         "店铺名称与ID",
         "权益包 / ID",
-        ">优惠金额",
+        ">优惠金额 / 适用价格",
         "券有效期",
         "申请人 / 审批单",
         "审批状态",
@@ -140,6 +140,7 @@ function applyDialog() {
     )}
  ${field("店铺ID", input("shop", shopId, "text", 'required list="shopList" inputmode="numeric"') + `<datalist id="shopList">${options(db.shops.map((s) => [s.id, s.name]))}</datalist>`)}
  ${field("优惠券金额（元）", input("amount", "", "number", 'min="0.01" step="0.01" required placeholder="请输入减免金额"'))}
+ ${field("适用价格", select("priceScope", Object.entries(B.priceScopes), "base", "required"), true)}
  ${field("生效时间", date("start", t))}${field("失效时间", date("end", t + 7 * DAY))}</div><div class="tint" id="estimate"></div><p class="muted">使用演示店铺 ID，可在「演示设置」中添加虚构店铺。</p>`,
     "提交审批",
     (v) =>
@@ -162,13 +163,30 @@ function applyDialog() {
     let v = data($("#modalForm")),
       s = db.shops.find((x) => x.id === v.shop),
       p = pack(v.pack);
-    $("#estimate").textContent =
-      (s ? label(s.id) : "请输入演示店铺 ID") +
-      " · 基础价格 " +
-      money(p.price) +
-      " · 券后价 " +
-      money(Math.max(0, p.price - Math.round(Number(v.amount) * 100))) +
-      (s && !B.match(p, s) ? "。该店铺暂不满足可见条件，发券不改变可见范围。" : "");
+    const amount = Math.round(Number(v.amount) * 100);
+    const preview = (price) =>
+      money(price) +
+      (amount > 0 ? (amount < price ? " → 券后 " + money(price - amount) : "（金额不足以抵扣）") : "");
+    const lines = [s ? label(s.id) : "请输入演示店铺 ID"];
+    if (v.priceScope !== "renewal") lines.push("原价 " + preview(p.price));
+    if (v.priceScope !== "base") {
+      const events = p.events.filter(
+        (a) => !a.closed && a.start < parse(v.end) && a.end > Math.max(now(), parse(v.start)),
+      );
+      for (const a of events)
+        lines.push("续订活动价 " + preview(a.price) + " · " + time(a.start) + " 起");
+      lines.push(
+        events.length ? "需满足续购资格，同一张券仅抵扣一次。" : "券期内暂无匹配活动，活动价暂不可用。",
+      );
+    }
+    if (s && !B.match(p, s)) lines.push("该店铺暂不满足可见条件，发券不改变可见范围。");
+    $("#estimate").replaceChildren(
+      ...lines.map((line) => {
+        const row = document.createElement("p");
+        row.textContent = line;
+        return row;
+      }),
+    );
   }
   $("#modalForm").oninput = update;
   update();
@@ -180,6 +198,7 @@ function couponInfo(id, review) {
     pair("店铺", label(c.shop)) +
     pair("权益包", esc(c.name) + " · " + c.pack) +
     pair("减免金额", cash(c.amount)) +
+    pair("适用价格", B.priceScopes[c.priceScope ?? "base"]) +
     pair("有效期", time(c.start) + " 至 " + time(c.end)) +
     pair("提交申请", c.applicant + " · " + time(c.created));
   if (review)
@@ -326,7 +345,10 @@ function orderDetail(key) {
         ? pair("本店实付", "¥0.00 · 赠送方支付")
         : pair("基础价格", money(o.base)) +
           pair("续购优惠", money(o.base - o.due - o.discount)) +
-          pair("定向优惠", money(o.discount) + " " + (o.coupon || "")) +
+          pair(
+            o.coupon ? (o.activity ? "续订活动价抵扣" : "原价抵扣") : "定向优惠",
+            money(o.discount) + " " + (o.coupon || ""),
+          ) +
           pair("应付 / 实付", money(o.due) + " / " + money(o.paid ? o.due : null)) +
           pair(
             "支付方式",
