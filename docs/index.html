@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>商家权益包</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./ui/meeting-notes.css" />
+    <link rel="stylesheet" href="./ui/prd-dialog.css" />
+    <link rel="stylesheet" href="./benefits/workspace.css" />
+    <script defer src="./ui/meeting-notes-file.js"></script>
+    <script defer src="./ui/meeting-notes.js"></script>
+    <script defer src="./ui/prd-dialog.js"></script>
+    <script defer src="./benefits/domain.js"></script>
+    <script defer src="./benefits/fixtures.js"></script>
+    <script defer src="./benefits/shared.js"></script>
+    <script defer src="./benefits/operations.js"></script>
+    <script defer src="./benefits/editor.js"></script>
+    <script defer src="./benefits/merchant.js"></script>
+    <script defer src="./benefits/workspace.js"></script>
+    <script defer src="./benefits/readonly-notes.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="masthead-content">
+        <div class="actions">
+          <strong class="brand"
+            ><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+              <rect width="32" height="32" rx="8" fill="#2584ed" />
+              <path d="M6 10h20v6a3 3 0 0 0 0 6H6a3 3 0 0 0 0-6z" fill="white" />
+              <path d="M19 11v10" stroke="#2584ed" stroke-dasharray="2 2" /></svg
+            >商家权益包</strong
+          >
+          <nav id="roles" class="top-nav"></nav>
+        </div>
+        <nav class="top-nav tools">
+          <label class="field"><select id="shop" aria-label="演示店铺"></select></label>
+          <button class="button" data-do="demo">演示设置</button><span data-prd></span
+          ><span data-meeting-notes></span>
+        </nav>
+      </div>
+    </header>
+    <div id="layout">
+      <aside><nav id="menu"></nav></aside>
+      <main id="workspace" class="workspace" tabindex="-1"></main>
+    </div>
+    <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>
