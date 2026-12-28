@@ -1,0 +1,59 @@
+html[data-theme="qianniu"] {
+  --color-page: #fff;
+  --color-text: #333;
+  --color-muted: #666;
+  --color-line: #e6e8ec;
+  --color-soft: #f2f4f7;
+  --color-primary: #3d7fff;
+  --color-primary-soft: #edf4ff;
+  --color-backdrop: rgb(0 0 0 / 20%);
+  --font-title: 18px;
+  --font-table: 13px;
+  --control-min-height: 36px;
+  --radius-panel: 10px;
+  --radius-control: 6px;
+  --page-gutter: 28px;
+  --blue: #245dde;
+  --ink: #111;
+}
+
+html[data-theme="qianniu"] :is(h1, h2, .brand) { color: var(--ink); }
+html[data-theme="qianniu"] aside { background: #fafbfc; color: #333; }
+html[data-theme="qianniu"] #menu a { color: #333; font-weight: 500; }
+html[data-theme="qianniu"] #menu a:hover { background: var(--color-soft); }
+html[data-theme="qianniu"] #menu a[aria-current] {
+  background: var(--color-primary-soft);
+  color: var(--blue);
+  font-weight: 600;
+}
+html[data-theme="qianniu"] .brand rect { fill: var(--color-primary); }
+html[data-theme="qianniu"] .panel:is(.filters, .result) { border: none; }
+html[data-theme="qianniu"] :is(.filter-grid, .panel-footer, .tabs) { padding-inline: 0; }
+html[data-theme="qianniu"] .field :is(input, select, textarea) {
+  background: var(--color-soft);
+  border-color: transparent;
+}
+html[data-theme="qianniu"] .field :is(input, select, textarea):focus {
+  background: white;
+  border-color: var(--color-primary);
+  outline: none;
+}
+html[data-theme="qianniu"] .button-secondary { border-color: #c4c6cf; }
+html[data-theme="qianniu"] :is(.button-primary, .tabs .button) { font-size: 14px; font-weight: 500; }
+html[data-theme="qianniu"] .tabs { margin-bottom: 16px; }
+html[data-theme="qianniu"] .tabs .button[aria-pressed="true"] { color: var(--blue); font-weight: 600; }
+html[data-theme="qianniu"] .table-scroll th { color: #333; background: var(--color-soft); }
+html[data-theme="qianniu"] .table-scroll td { border-color: #f0f2f5; }
+html[data-theme="qianniu"] .table-scroll tbody tr:hover td { background: #f2f7ff; }
+html[data-theme="qianniu"] :is(.record-id, small, .muted, del, .pair > span) { color: #666; }
+html[data-theme="qianniu"] .banner {
+  border-radius: 12px;
+  background: linear-gradient(110deg, #f1f6ff, #d9e7ff 72%, #dcdfff);
+}
+html[data-theme="qianniu"] .product { box-shadow: 0 4px 16px #2c49700a; }
+html[data-theme="qianniu"] .product:hover { box-shadow: 0 5px 20px #3d7fff1f; }
+html[data-theme="qianniu"] .icon { border-radius: 12px; background: var(--color-primary-soft); }
+html[data-theme="qianniu"] .benefits li::before { background: var(--color-primary); }
+html[data-theme="qianniu"] .price { color: #d94e0b; }
+html[data-theme="qianniu"] .tint { background: #f5f8ff; color: #345487; }
+html[data-theme="qianniu"] #modal { border-radius: 12px; box-shadow: 0 10px 40px #17223426; }

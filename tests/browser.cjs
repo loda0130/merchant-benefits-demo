@@ -39,6 +39,17 @@ srv.once("message", async ({ port }) => {
     const see = async (l, sel = "body") => p.locator(sel).filter({ hasText: l }).first().waitFor();
     const text = async (sel = "body") => p.locator(sel).innerText();
     const close = () => p.keyboard.press("Escape");
+    await go("coupons");
+    const picker = p.locator("#benefits-theme");
+    assert.equal(await picker.inputValue(), "original");
+    const draft = p.locator("#filters textarea, #filters input").first();
+    await draft.fill("1234");
+    await picker.selectOption("qianniu");
+    assert.equal(await draft.inputValue(), "1234");
+    assert.equal(await p.locator("body").evaluate((el) => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
+    await p.reload();
+    assert.equal(await picker.inputValue(), "qianniu");
+    if (process.env.BENEFITS_THEME !== "qianniu") await picker.selectOption("original");
     for (const [width, height] of [
       [1920, 1080],
       [1440, 900],
